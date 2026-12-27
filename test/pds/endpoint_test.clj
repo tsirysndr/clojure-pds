@@ -29,6 +29,7 @@
                "handle" "alice.example.com"
                "nsid" "com.example.record"
                "record-key" "one"
+               "space-ref" "at:space/did:plc:alice/com.example.group/one"
                "at-uri" "at://did:web:alice.example.com/com.example.record/one"
                "cid" (codec/cid (byte-array [1]))
                "tid" "2222222222222"
@@ -68,7 +69,7 @@
                (= kind "params") (assoc :query-string (query-string value))))))
 
 (deftest catalog-input-contracts
-  (is (= 71 (count (get index "endpointRoots")))))
+  (is (= 88 (count (get index "endpointRoots")))))
 
 (deftest required-optional-nullable-fields-agree-with-pinned-schemas
   (doseq [{:keys [id kind value valid]} fixtures]

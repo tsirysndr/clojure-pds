@@ -33,13 +33,25 @@
 
 (defn at-identifier? [x] (or (did? x) (handle? x)))
 
-(defn at-uri? [x]
+(defn space-ref? [x]
+  (and (string? x)
+       (let [[prefix did type key :as parts] (str/split x #"/" -1)]
+         (and (= 4 (count parts)) (= "at:space" prefix) (did? did) (nsid? type) (record-key? key)))))
+
+(defn- public-uri? [x]
   (boolean
    (and (string? x) (<= (count x) 8192) (str/starts-with? x "at://")
         (let [[authority collection rkey :as segments] (str/split (subs x 5) #"/" -1)]
           (and (<= (count segments) 3) (at-identifier? authority)
                (or (= 1 (count segments)) (nsid? collection))
                (or (< (count segments) 3) (record-key? rkey)))))))
+
+(defn at-uri? [x]
+  (or (public-uri? x) (space-ref? x)
+      (and (string? x) (str/starts-with? x "at:space/")
+           (let [[_ _ _ _ writer collection key :as parts] (str/split x #"/" -1)]
+             (and (= 7 (count parts)) (space-ref? (str/join "/" (take 4 parts)))
+                  (did? writer) (nsid? collection) (record-key? key))))))
 
 (def alphabet "234567abcdefghijklmnopqrstuvwxyz")
 

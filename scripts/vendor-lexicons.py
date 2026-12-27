@@ -92,11 +92,32 @@ ENDPOINT_ROOTS = [
     "com.atproto.sync.subscribeRepos",
     "com.atproto.temp.checkSignupQueue",
 ]
+SPACES_REVISION = "6470e09f69707d9c41b5b5a6db6587262b45b3fb"
+ENDPOINT_ROOTS += [
+    "com.atproto.memberspace.listMembers",
+    "com.atproto.memberspace.putMembers",
+    "com.atproto.memberspace.removeMembers",
+    "com.atproto.space.applyWrites",
+    "com.atproto.space.clearRecords",
+    "com.atproto.space.createRecord",
+    "com.atproto.space.createSpace",
+    "com.atproto.space.deleteRecord",
+    "com.atproto.space.deleteSpace",
+    "com.atproto.space.getBlob",
+    "com.atproto.space.getRecord",
+    "com.atproto.space.getSpace",
+    "com.atproto.space.listBlobs",
+    "com.atproto.space.listRecords",
+    "com.atproto.space.listSpaces",
+    "com.atproto.space.putRecord",
+    "com.atproto.space.updateSpace"
+]
 ROOTS = RECORD_ROOTS + ENDPOINT_ROOTS
 
 
 def fetch(path):
-    with urllib.request.urlopen(BASE + path, timeout=30) as response:
+    base = BASE.replace(REVISION, SPACES_REVISION) if "space/" in path else BASE
+    with urllib.request.urlopen(base + path, timeout=30) as response:
         return response.read()
 
 
@@ -132,6 +153,7 @@ def main():
         (DEST / (nsid + ".json")).write_bytes(data)
     index = {"revision": REVISION, "roots": ROOTS, "endpointRoots": ENDPOINT_ROOTS, "schemas": {
         nsid: hashlib.sha256(data).hexdigest() for nsid, data in sorted(catalog.items())}}
+    index["spacesRevision"] = SPACES_REVISION
     (DEST / "index.json").write_text(json.dumps(index, indent=2) + "\n")
     for license in ["LICENSE.txt", "LICENSE-MIT.txt", "LICENSE-APACHE.txt"]:
         (DEST / license).write_bytes(fetch(license))

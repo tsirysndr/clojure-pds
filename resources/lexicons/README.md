@@ -1,15 +1,16 @@
 # Trusted Lexicon catalog
 
-Unmodified schemas from `bluesky-social/atproto`, revision
-`7a857989751ae31518509d69ab7194a922064f3d`. Upstream's MIT/Apache-2.0 license
+The base catalog uses unmodified schemas from `bluesky-social/atproto`, revision
+`7a857989751ae31518509d69ab7194a922064f3d`. The Spaces schemas use revision
+`6470e09f69707d9c41b5b5a6db6587262b45b3fb`. Upstream's MIT/Apache-2.0 license
 notices are included here. `index.json` records each file's SHA-256 checksum.
 
 The 17 record roots cover profiles, statuses, posts, likes, reposts, feed
 generators, thread/post gates, follows, blocks, lists and membership, starter
 packs, verifications, labeler declarations and chat declarations. All referenced
-schemas are included. The catalog also covers all 58 implemented XRPC endpoints
+schemas are included. The catalog also covers all 88 implemented XRPC endpoints
 (queries, procedures and the repository subscription), with their input/output
-definitions and references: 95 files total. `endpointRoots` in `index.json`
+definitions and references: 129 files total. `endpointRoots` in `index.json`
 enumerates that coverage. This is a curated catalog, not dynamic
 Lexicon resolution or a claim that every network Lexicon is supported.
 

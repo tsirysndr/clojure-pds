@@ -100,7 +100,7 @@
 (defn stamp-records! [conn did rev]
   ;; New/changed records have a null revision only inside the write transaction.
   (db/execute! conn "UPDATE records SET repo_rev = ? WHERE did = ? AND repo_rev IS NULL" rev did))
-(defn- check-blobs! [conn did value]
+(defn check-blobs! [conn did value]
   (when (map? value)
     (when (= "blob" (get value "$type"))
       (let [blob (first (db/query conn "SELECT mime_type, size FROM blobs WHERE did = ? AND cid = ? AND takedown_ref IS NULL"

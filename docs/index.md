@@ -7,7 +7,7 @@ description: An AT Protocol Personal Data Server in Clojure, on PostgreSQL or a 
 clojure-pds hosts did:web and did:plc accounts with signed repositories,
 verified CAR import/export, blob storage, a WebSocket firehose, OAuth with
 DPoP and scoped permissions, an authenticated streaming service proxy, and
-administrative tooling — 71 XRPC endpoints validated against pinned upstream
+administrative tooling — 88 XRPC endpoints validated against pinned upstream
 Lexicons. It is in development and not yet a fully federating PDS; the
 [compatibility matrix](COMPATIBILITY.md) records exactly what is verified and
 what remains.

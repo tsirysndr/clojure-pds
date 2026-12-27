@@ -38,10 +38,27 @@
 (defn- declaration [nsid audience permission]
   (when (and (map? permission) (= "permission" (get permission "type")))
     (let [resource (get permission "resource")
-          allowed (case resource "repo" #{"type" "resource" "collection" "action"}
+          allowed (case resource
+                        "space" #{"type" "resource" "spaceType" "authority" "skey" "collection" "action" "manage"}
+                        "repo" #{"type" "resource" "collection" "action"}
                         "rpc" #{"type" "resource" "lxm" "aud" "inheritAud"} #{})]
       (when (set/subset? (set (keys permission)) allowed)
         (case resource
+          "space"
+          (let [type (get permission "spaceType")
+                collections (get permission "collection" [])
+                actions (get permission "action" ["read" "create" "update" "delete"])
+                manage (get permission "manage" [])
+                authority (get permission "authority" "self") key (get permission "skey" "*")]
+            (when (and (under? nsid type) (vector? collections) (every? #(under? nsid %) collections)
+                       (string? authority) (string? key) (array-of? string? actions)
+                       (vector? manage) (every? string? manage))
+              (let [grant (str "space:" type "?"
+                               (query (concat [["authority" authority] ["skey" key]]
+                                              (map #(vector "collection" %) collections)
+                                              (map #(vector "action" %) actions)
+                                              (map #(vector "manage" %) manage))))]
+                (when (scope/parse grant) [grant]))))
           "repo" (let [collections (get permission "collection") actions (get permission "action" ["create" "update" "delete"])]
                    (when (and (array-of? #(under? nsid %) collections) (array-of? #{"create" "update" "delete"} actions))
                      (mapv #(str "repo:" % "?" (query (map (fn [a] ["action" a]) (sort (set actions))))) (sort (set collections)))))

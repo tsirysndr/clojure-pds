@@ -5,6 +5,7 @@
             [pds.api.admin :as admin-api]
             [pds.api.identity :as identity-api]
             [pds.api.repo :as repo-api]
+            [pds.api.spaces :as spaces]
             [pds.api.auth :as auth-api]
             [pds.api.preferences :as preferences-api]
             [pds.api.blob :as blob-api]
@@ -36,6 +37,7 @@
                        (when ds (identity-api/routes ds config))
                        (when ds (admin-api/routes ds config))
                        (when ds (repo-api/routes ds config))
+                       (when ds (spaces/routes ds config))
                        (when ds (blob-api/routes ds config))
                        (when ds (sync-api/routes ds config))
                        (when ds (firehose/routes ds config))

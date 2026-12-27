@@ -6,6 +6,36 @@ interoperability. Run `bash scripts/test-redis.sh --with-s3` for the complete
 Clojure suite and `node --test examples/email-worker/handler.test.mjs` for the Worker
 contract. PostgreSQL tests use version 18.6 and the mise-pinned JDK 25.0.3.
 
+## Spaces
+
+The [Bluesky PDS Spaces API](https://github.com/bluesky-social/atproto/tree/6470e09f69707d9c41b5b5a6db6587262b45b3fb/packages/pds/src/api/com/atproto/space)
+is partially supported. Use a full account session or a DPoP-bound OAuth token with matching space permissions.
+
+| Namespace | Methods |
+| --- | --- |
+| `com.atproto.space` | `createSpace`, `getSpace`, `listSpaces`, `updateSpace`, `deleteSpace` |
+| `com.atproto.space` | `createRecord`, `putRecord`, `getRecord`, `listRecords`, `applyWrites`, `deleteRecord`, `clearRecords` |
+| `com.atproto.space` | `listBlobs`, `getBlob` for files uploaded through `com.atproto.repo.uploadBlob` |
+| `com.atproto.memberspace` | `putMembers`, `listMembers`, `removeMembers` |
+
+Each account reads and writes its own records under a space reference such as
+`at:space/did:plc:alice/com.example.notes/personal`. Only the authority can manage
+the policy and members. Writers can store records under another authority’s
+space reference without contacting it. Deleting a space clears the authority’s
+copy and leaves other writers’ copies intact. Space records stay out of public
+repo exports and the firehose.
+
+For example, `space:org.atgrp.members?authority=*&action=read_self` lets an
+app read the signed-in account’s data in that space type across authorities.
+A listing must include `spaceType=org.atgrp.members`. Writes require a matching
+action and collection. Management requires a separate `manage` grant.
+
+The server stores personal, member, and managed policies. Adding a member or setting
+public access flags does not yet enable shared reads. Delegated credentials, managing-app access checks, cross-account sync,
+commit hashes, notifications, and space import/export are pending. Back up the
+database and blob storage to preserve space data.
+
+
 ## Implemented routes
 
 All XRPC paths start with `/xrpc/`. Queries use GET (also HEAD); procedures use POST.
@@ -154,7 +184,7 @@ OAuth discovery, browser authorization and DPoP resources are mounted; see
   cache bounds/expiry, revocation and concurrent put-action changes.
   Invalid batches roll back records, blocks and commits. CID string formats are
   restricted to the blessed AT Protocol CID set; see fixture notes.
-- The catalog now contains 108 schemas covering the record roots and all 71
+- The catalog now contains 129 schemas covering the record roots and all 88
   implemented XRPC endpoints and their references. JSON inputs and typed query
   parameters enforce required/nullable fields, formats, nested references/unions,
   and scalar/array constraints at the existing request-reading boundaries.
@@ -169,7 +199,7 @@ OAuth discovery, browser authorization and DPoP resources are mounted; see
   WebSocket frames without changing production handlers. Local schema checks and
   the pinned upstream validator check JSON bodies, media types, empty procedure
   responses, frame envelopes, native bytes/CID links, all five message variants
-  and error payloads. Required coverage includes all 71 implemented endpoints and
+  and error payloads. Required coverage includes all 88 implemented endpoints and
   `#commit`, `#sync`, `#identity`, `#account`, `#info`, plus error frames. Negative
   checker tests ensure missing fields, null optional values, wrong content types
   and malformed envelopes fail. HTTP/WebSocket tests additionally connect a

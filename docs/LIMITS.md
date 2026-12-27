@@ -5,7 +5,7 @@
   `validate: true` requires a known schema; `validate: false` skips schema checks.
   Results report `validationStatus: "valid"` or `"unknown"`; skip mode omits it.
   See [catalog provenance and scope](../resources/lexicons/README.md).
-- All 71 implemented protocol endpoints have pinned Lexicon definitions. JSON
+- All 88 implemented protocol endpoints have pinned Lexicon definitions. JSON
   request bodies and query parameters are validated when handlers read them,
   preserving authentication order. Defaults, required/nullable fields, formats,
   array parameters and nested unions are checked; extension fields remain allowed.

@@ -19,11 +19,13 @@
         (when-let [account (first (db/query conn
                                   "SELECT a.did FROM accounts a WHERE EXISTS
                                    (SELECT 1 FROM blobs b WHERE b.did = a.did AND b.uploaded_at < now() - (? * interval '1 second')
-                                    AND NOT EXISTS (SELECT 1 FROM record_blob_refs r WHERE r.did = b.did AND r.cid = b.cid))
+                                    AND NOT EXISTS (SELECT 1 FROM space_blob_refs s WHERE s.did = b.did AND s.cid = b.cid)
+                                     AND NOT EXISTS (SELECT 1 FROM record_blob_refs r WHERE r.did = b.did AND r.cid = b.cid))
                                    ORDER BY a.did FOR UPDATE OF a SKIP LOCKED LIMIT 1" ttl))]
           (let [did (:did account)
                 _ (db/query conn "SELECT did FROM repositories WHERE did = ? FOR UPDATE" did)
                 rows (db/query conn "SELECT cid FROM blobs b WHERE did = ? AND uploaded_at < now() - (? * interval '1 second')
+                                     AND NOT EXISTS (SELECT 1 FROM space_blob_refs s WHERE s.did = b.did AND s.cid = b.cid)
                                      AND NOT EXISTS (SELECT 1 FROM record_blob_refs r WHERE r.did = b.did AND r.cid = b.cid)
                                      ORDER BY uploaded_at, cid LIMIT 50" did ttl)]
             (reduce (fn [n {:keys [cid]}]

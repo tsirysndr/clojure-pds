@@ -34,6 +34,8 @@
       (let [[head query] (str/split value #"\?" 2)
             [resource positional] (str/split head #":" 2)
             [position arrays allowed] (case resource
+                                        "space" ["spaceType" #{"collection" "action" "manage"}
+                                                 #{"spaceType" "authority" "skey" "collection" "action" "manage"}]
                                         "repo" ["collection" #{"collection" "action"} #{"collection" "action"}]
                                         "blob" ["accept" #{"accept"} #{"accept"}]
                                         "rpc" ["lxm" #{"lxm"} #{"lxm" "aud"}]
@@ -52,6 +54,18 @@
                            (assoc params position (if (arrays position) [decoded] decoded)))) params)
             nsid-or-star #(or (= "*" %) (syntax/nsid? %))]
         (case resource
+          "space" (let [type (get params "spaceType") authority (get params "authority" "self")
+                        skey (get params "skey" "*") collections (get params "collection" [])
+                        actions (get params "action" ["read" "create" "update" "delete"])
+                        manage (get params "manage" [])]
+                    (when-not (and (nsid-or-star type)
+                                   (or (#{"self" "*"} authority) (syntax/did? authority))
+                                   (or (= "*" skey) (syntax/record-key? skey))
+                                   (every? nsid-or-star collections)
+                                   (one-of? #{"read" "read_self" "create" "update" "delete"} actions)
+                                   (every? #{"create" "update" "delete"} manage)) (invalid!))
+                    {:resource :space :space-type type :authority authority :skey skey
+                     :collections (set collections) :actions (set actions) :manage (set manage)})
           "repo" (let [collections (get params "collection") actions (get params "action" ["create" "update" "delete"])]
                    (when-not (and (one-of? nsid-or-star collections) (one-of? #{"create" "update" "delete"} actions)) (invalid!))
                    {:resource :repo :collections (set collections) :actions (set actions)})
@@ -92,6 +106,11 @@
                                 "transition:generic" "Create, change, and delete public records; upload media; access preferences and app services."
                                 "transition:email" "Read your email address and verification status."
                                 "transition:chat.bsky" "Read and send your private Bluesky chat messages."} token)
+              :space (let [{:keys [space-type authority skey manage]} (parse token)]
+                       (str "Space " space-type " (authority " authority ", key " skey ")"
+                            (cond (actions "read") " — read space data" (actions "read_self") " — read your own data" :else "")
+                            (when (seq collections) (str ", " (names (disj actions "read" "read_self")) " records in " (names collections)))
+                            (when (seq manage) (str ", manage space (" (names manage) ")"))))
               :repo (str (str/capitalize (names actions)) " public records in " (if (collections "*") "all collections" (names collections)) ".")
               :blob (str "Upload media of these types: " (names accept) ".")
               :rpc (str "Call " (if (methods "*") "any API method" (names methods)) " at " (if (= "*" audience) "any service" audience) ".")

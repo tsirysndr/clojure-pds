@@ -47,11 +47,43 @@
              (or (not (str/starts-with? (str/lower-case method) "chat.bsky."))
                  ((scopes account) "transition:chat.bsky"))))
     (denied!)))
+(defn space! [account authority type key op collection]
+  (when (:oauth-scope account)
+    (when-not
+      (some (fn [g]
+              (and (or (= "*" (:space-type g)) (= type (:space-type g)))
+                   (or (= "*" (:authority g)) (= authority (:authority g))
+                       (and (= "self" (:authority g)) (= authority (:did account))))
+                   (or (= "*" (:skey g)) (= key (:skey g)))
+                   (cond
+                     (= op :read) (some (:actions g) ["read_self" "read"])
+                     collection (and ((:actions g) op) (or ((:collections g) "*") ((:collections g) collection)))
+                     :else ((:manage g) op))))
+            (grants account :space))
+      (denied!))))
+
 (defn endpoint! [account request]
   (when-not ((scopes account) "atproto") (denied!))
   (if (::proxy request)
     (resource! account :rpc)
     (case (:uri request)
+      ("/xrpc/com.atproto.memberspace.listMembers"
+       "/xrpc/com.atproto.memberspace.putMembers"
+       "/xrpc/com.atproto.memberspace.removeMembers"
+       "/xrpc/com.atproto.space.applyWrites"
+       "/xrpc/com.atproto.space.clearRecords"
+       "/xrpc/com.atproto.space.createRecord"
+       "/xrpc/com.atproto.space.createSpace"
+       "/xrpc/com.atproto.space.deleteRecord"
+       "/xrpc/com.atproto.space.deleteSpace"
+       "/xrpc/com.atproto.space.getBlob"
+       "/xrpc/com.atproto.space.getRecord"
+       "/xrpc/com.atproto.space.getSpace"
+       "/xrpc/com.atproto.space.listBlobs"
+       "/xrpc/com.atproto.space.listRecords"
+       "/xrpc/com.atproto.space.listSpaces"
+       "/xrpc/com.atproto.space.putRecord"
+       "/xrpc/com.atproto.space.updateSpace") (when-not (seq (grants account :space)) (denied!))
       ("/xrpc/com.atproto.server.getSession" "/xrpc/com.atproto.identity.getRecommendedDidCredentials"
        "/xrpc/com.atproto.repo.listMissingBlobs") nil
       ("/xrpc/com.atproto.server.requestEmailConfirmation" "/xrpc/com.atproto.server.confirmEmail"

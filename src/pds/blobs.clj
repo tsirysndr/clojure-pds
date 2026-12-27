@@ -41,7 +41,8 @@
   [conn did cids]
   (doseq [cid (sort (set cids))]
     (lock! conn did cid)
-    (when-not (referenced? conn did cid)
+    (when-not (or (referenced? conn did cid)
+                  (seq (db/query conn "SELECT 1 FROM space_blob_refs WHERE did = ? AND cid = ? LIMIT 1" did cid)))
       (db/execute! conn "INSERT INTO blob_delete_jobs(did, cid, object_bucket, object_key)
                         SELECT did, cid, object_bucket, object_key FROM blobs
                         WHERE did = ? AND cid = ? AND storage_backend = 's3'
@@ -58,7 +59,8 @@
   (when-let [existing (metadata conn did cid)]
     (when (some? (:takedown_ref existing))
       (errors/invalid! "Blob has been taken down and cannot be uploaded"))
-    (when-not (referenced? conn did cid)
+    (when-not (or (referenced? conn did cid)
+                  (seq (db/query conn "SELECT 1 FROM space_blob_refs WHERE did = ? AND cid = ? LIMIT 1" did cid)))
       (db/execute! conn "UPDATE blobs SET uploaded_at = now() WHERE did = ? AND cid = ?" did cid))
     existing))
 

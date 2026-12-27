@@ -10,9 +10,11 @@ Implemented: hosted did:web/did:plc accounts, sessions and app passwords, email
 security flows, OAuth with DPoP and scoped permissions, signed repositories with
 verified CAR import/export, binary blobs (PostgreSQL or S3), a WebSocket firehose,
 an authenticated streaming service proxy, account migration primitives, and
-administrative/moderation APIs — 71 XRPC endpoints validated against pinned
+administrative/moderation APIs — 88 XRPC endpoints validated against pinned
 upstream Lexicons. See the [compatibility matrix](docs/COMPATIBILITY.md) for
 exact coverage and the [roadmap](docs/ROADMAP.md) for remaining work.
+
+[Account-local Spaces](docs/COMPATIBILITY.md#spaces) support private records, blobs, membership management and scoped OAuth access.
 
 ## Quick start
 

@@ -57,7 +57,7 @@
   (try (codec/cid-bytes value) true (catch Exception _ false)))
 
 (def validators
-  {"at-identifier" syntax/at-identifier? "at-uri" syntax/at-uri?
+  {"at-identifier" syntax/at-identifier? "at-uri" syntax/at-uri? "space-ref" syntax/space-ref?
    "did" syntax/did? "handle" syntax/handle? "nsid" syntax/nsid?
    "tid" syntax/tid? "record-key" syntax/record-key? "cid" cid?
    "datetime" datetime? "uri" uri? "language" language?})
