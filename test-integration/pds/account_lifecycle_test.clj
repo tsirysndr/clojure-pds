@@ -115,6 +115,7 @@
           (is (= 200 (:status (call "POST" "com.atproto.server.requestAccountDelete" nil access))))
           (let [token (api/email-token "Confirm account deletion")
                 body {"did" did "password" "test-password" "token" token}]
+            (is (re-matches #"[A-Z2-7]{5}-[A-Z2-7]{5}" token))
             (is (= 401 (:status (call "POST" "com.atproto.server.deleteAccount" (assoc body "password" app-password) nil))))
             (is (= 400 (:status (call "POST" "com.atproto.server.deleteAccount" (assoc body "did" (:did bob)) nil))))
             (is (= 400 (:status (call "POST" "com.atproto.server.deleteAccount" (assoc body "token" "invalid") nil))))

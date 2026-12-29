@@ -22,7 +22,8 @@
             [pds.reserved-handles :as reserved]
             [pds.security.factors :as factors])
   (:import [java.net URI]
-           [java.time Instant]))
+           [java.time Instant]
+           [java.util Locale]))
 
 (defn settings [env]
   (let [domain (get env "PDS_USER_DOMAIN" (get env "PDS_HOSTNAME" "pds.localhost"))
@@ -86,12 +87,17 @@
     (errors/raise! 400 "InvalidPassword" "Password must contain 8 to 1024 characters"))
   (crypto/password-hash value))
 
+;; The Bluesky deletion dialog accepts two groups of five uppercase characters.
+(defn- deletion-code []
+  (let [s (.toUpperCase ^String (codec/base32 (crypto/random-bytes 8)) Locale/ROOT)]
+    (str (subs s 0 5) "-" (subs s 5 10))))
+
 (defn issue-email! [conn account purpose & [settings]]
   ;; Serialize callers on the account before issuing a token.
   (db/query conn "SELECT did FROM accounts WHERE did = ? FOR UPDATE" (:did account))
   (when (empty? (db/query conn "SELECT 1 FROM account_tokens WHERE did = ? AND purpose = ? AND created_at > now() - interval '60 seconds'"
                           (:did account) purpose))
-    (let [token (crypto/token)
+    (let [token (if (= purpose "delete-account") (deletion-code) (crypto/token))
           subject (case purpose "confirm-email" "Confirm your PDS email" "reset-password" "Reset your PDS password"
                         "delete-account" "Confirm account deletion" "update-email" "Update your PDS email"
                         "sign-in" "Sign in to your PDS account" "plc-operation" "Authorize a PLC identity operation")
